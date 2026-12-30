@@ -1,264 +1,303 @@
-<!doctype html>
-<html lang="bg">
+<!DOCTYPE html>
+<html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0f172a">
-<title>Стокови разписки</title>
+<meta name="theme-color" content="#1F4E78">
+<title>i.Optics – разписки</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-  :root{--bg:#0f172a;--card:#1e293b;--tx:#f8fafc;--mut:#94a3b8;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--acc:#38bdf8}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
-  main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-  h1{font-size:20px;margin:0}
-  header{display:flex;justify-content:space-between;align-items:center}
-  button{font:inherit;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;color:var(--tx);background:var(--card)}
-  button.primary{background:var(--ok);color:#052e16;font-weight:700;font-size:20px;padding:26px 18px}
-  button.ghost{background:transparent;color:var(--mut);padding:8px 10px}
-  .card{background:var(--card);border-radius:16px;padding:16px}
-  .row{display:flex;gap:10px}.row>*{flex:1}
-  #preview{width:100%;border-radius:12px;max-height:55vh;object-fit:contain;background:#000}
-  input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:var(--tx);font:inherit}
-  label{display:block;color:var(--mut);font-size:14px;margin:10px 0 6px}
-  ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-  li{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-  .s-ok{color:var(--ok)}.s-wait{color:var(--warn)}.s-err{color:var(--err)}
-  .mut{color:var(--mut);font-size:14px}
-  #status{min-height:22px;font-size:14px;color:var(--mut)}
-  .hidden{display:none!important}
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { font-family: -apple-system, Roboto, Arial, sans-serif; margin: 0; background: #fff; color: #222; font-size: 16px; }
+  .top { background: #1F4E78; color: #fff; padding: 8px 14px; position: relative; } #gear { position: absolute; right: 12px; top: 8px; font-size: 20px; padding: 4px 8px; cursor: pointer; } .top b { font-size: 17px; } .top small { display: block; opacity: .8; font-size: 12px; }
+  .main { padding: 12px 14px 20px; }
+  .btn { display: block; width: 100%; padding: 14px; border-radius: 10px; text-align: center; font-size: 17px; font-weight: bold; border: 1px solid #1F4E78; background: #1F4E78; color: #fff; margin-bottom: 8px; font-family: inherit; }
+  .btn.out { background: #fff; color: #1F4E78; } .btn.go { background: #2E7D32; border-color: #2E7D32; } .btn:disabled { opacity: .5; }
+  label.btn input { display: none; }
+  .hint { font-size: 12px; color: #777; margin: 2px 0 10px; }
+  .th { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .th .t { width: 72px; height: 96px; border-radius: 6px; background-size: cover; background-position: center; position: relative; border: 1px solid #ccc; }
+  .th .t.sent { outline: 3px solid #2E7D32; }
+  .th .t b { position: absolute; top: -7px; right: -7px; background: #C00000; color: #fff; border-radius: 50%; width: 24px; height: 24px; font-size: 15px; text-align: center; line-height: 24px; }
+  #cam { display: none; position: fixed; inset: 0; background: #000; z-index: 10; flex-direction: column; }
+  #cam video { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; }
+  #camBar { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: #111; color: #fff; }
+  #camBar button { font-family: inherit; border: 0; border-radius: 10px; padding: 12px 16px; font-size: 16px; font-weight: bold; background: #333; color: #fff; min-width: 90px; }
+  #camBar #shut { width: 72px; height: 72px; border-radius: 50%; background: #fff; border: 5px solid #888; min-width: 0; padding: 0; }
+  #camBar #shut:active { background: #ccc; } #camBar #camDone { background: #2E7D32; }
+  #camHint { position: absolute; top: 10px; left: 0; right: 0; text-align: center; color: #fff; font-size: 14px; text-shadow: 0 0 4px #000; pointer-events: none; }
+  #msg { font-weight: bold; min-height: 20px; margin: 4px 0 8px; } #msg.err { color: #C00000; } #msg.ok { color: #2E7D32; }
+  #done { display: none; padding: 26px 16px; text-align: center; } #done .big { font-size: 44px; } #done h2 { color: #2E7D32; margin: 6px 0; }
+  #load { padding: 40px; text-align: center; color: #777; }
+  #pin { display: none; padding: 18px 24px; text-align: center; } #pin h3 { color: #1F4E78; margin: 6px 0 4px; } #pin p { color: #666; font-size: 13px; margin: 0; }
+  #pin .dots { display: flex; justify-content: center; gap: 14px; margin: 14px 0 8px; } #pin .dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #1F4E78; }
+  #pin .dots i.f { background: #1F4E78; } #pinErr { color: #C00000; font-weight: bold; min-height: 20px; font-size: 14px; }
+  #pin .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 280px; margin: 6px auto 0; }
+  #pin .pad b { height: 50px; border: 1px solid #ccc; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: normal; user-select: none; }
+  #pin .pad b:active { background: #EEF5FC; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>📄 Стокови разписки</h1>
-    <button class="ghost" id="btnSettings" aria-label="Настройки">⚙️</button>
-  </header>
+<div class="top"><b>🧾 Стокови разписки</b><small>i.Optics · версия 5 (отделна страница)</small><span id="gear" title="Адрес на скрипта">⚙️</span></div>
+<div id="load">Зареждане…</div>
+<div id="setup" style="display:none;padding:18px 24px">
+  <h3 style="color:#1F4E78;margin:6px 0 4px">Адрес на скрипта</h3>
+  <p style="color:#666;font-size:13px;margin:0 0 10px">Поставете адреса на уеб приложението (Deploy → Manage deployments → URL), който завършва на <b>/exec</b>. Нужно е само веднъж.</p>
+  <input id="urlIn" type="url" autocomplete="off" autocapitalize="off" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:15px;margin-bottom:10px">
+  <button class="btn" type="button" id="urlSave">Запази</button><div id="urlErr" style="color:#C00000;font-weight:bold;font-size:14px;min-height:20px"></div>
+</div>
+<div id="pin">
+  <div style="font-size:34px">🔒</div><h3>Въведете ПИН</h3><p>Същият като за рецептите. Само първия път.</p>
+  <div class="dots" id="pinDots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="pinErr"></div>
+  <div class="pad" id="pinPad"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b style="border:none"></b><b>0</b><b data-del="1" style="font-size:20px">⌫</b></div>
+</div>
+<div class="main" id="app" style="display:none">
+  <button class="btn" type="button" id="bLive">📷 Снимай разписката</button>
+  <div class="th" id="th"></div>
+  <div id="msg"></div>
+  <button class="btn go" type="button" id="bSave" style="display:none">💾 Запиши</button>
+  <label class="btn out" id="bCam">📱 Системна камера (резерв)<input type="file" id="inCam" accept="image/*" capture="environment"></label>
+  <label class="btn out" id="bGal">🖼 От галерията<input type="file" id="inGal" accept="image/*" multiple></label>
+  <div class="hint">Снимайте цялата разписка, на светло и без сенки. Ако е на няколко страници – снимайте всяка, преди да натиснете „Запиши“. Снимките се пазят в телефона, докато не се запишат – ако приложението се презареди, не се губят.</div>
+</div>
+<div id="cam"><div id="camHint">Подравнете разписката и натиснете бялото копче</div><video id="vid" autoplay playsinline muted></video>
+  <div id="camBar"><button type="button" id="camDone">Готово</button><button type="button" id="shut" aria-label="Снимай"></button><span id="camCnt">0</span></div></div>
+<div id="done"><div class="big">✅</div><h2>Записано</h2><div id="doneTxt"></div>
+  <button class="btn" type="button" style="margin-top:20px" id="bNew">📷 Следваща разписка</button></div>
 
-  <section id="viewMain" class="card">
-    <input id="file" type="file" accept="image/*" capture="environment" class="hidden">
-    <button class="primary" id="btnShoot" style="width:100%">📷 Снимай разписка</button>
-    <p class="mut" style="margin:12px 0 0">Снимката се качва в Google Drive → <b>Стокови разписки / ГГГГ-ММ</b>. Ако е на няколко листа, снимай ги един след друг.</p>
-  </section>
-
-  <section id="viewPreview" class="card hidden">
-    <img id="preview" alt="Преглед">
-    <p class="mut">Чете ли се ясно? Ако не – преснимай.</p>
-    <div class="row">
-      <button id="btnRetake">Преснимай</button>
-      <button class="primary" id="btnUpload" style="padding:14px 18px;font-size:18px">Качи</button>
-    </div>
-  </section>
-
-  <div id="status" role="status"></div>
-
-  <section class="card" id="cardQueue">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <b>Последни</b>
-      <button class="ghost" id="btnRetry">Опитай пак</button>
-    </div>
-    <ul id="list"></ul>
-    <p class="mut hidden" id="emptyList" style="margin:0">Още няма снимки.</p>
-  </section>
-
-  <section id="viewSettings" class="card hidden">
-    <b>Настройки</b>
-    <label for="clientId">Google OAuth Client ID</label>
-    <input type="text" id="clientId" placeholder="123456789-abc.apps.googleusercontent.com" autocomplete="off" autocapitalize="off">
-    <p class="mut">Създава се веднъж в Google Cloud Console (вижте README.md в тази папка).</p>
-    <div class="row">
-      <button id="btnSaveSettings" class="primary" style="padding:14px;font-size:16px">Запази</button>
-      <button id="btnSignOut">Излез</button>
-    </div>
-  </section>
-</main>
-
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
-'use strict';
-const ROOT_FOLDER = 'Стокови разписки';
-const SCOPE = 'https://www.googleapis.com/auth/drive.file';
-const MAX_SIDE = 2200, JPEG_Q = 0.85;
 const $ = id => document.getElementById(id);
-const ls = {
-  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-};
+const MAX_PAGES = 10, MAX_SIDE = 2000, SEND_TIMEOUT_MS = 60000;
+let PIN = '', pinBuf = '', PHOTOS = [], STAMP = '', BUSY = false;
 
-/* ---------- IndexedDB опашка (оцелява офлайн / затваряне на приложението) ---------- */
+function step(s) { try { localStorage.setItem('io_step', s + ' @ ' + new Date().toLocaleTimeString('bg-BG')); } catch (e) {} }
+window.addEventListener('error', e => step('ГРЕШКА: ' + (e.message || '?')));
+window.addEventListener('unhandledrejection', e => step('ГРЕШКА: ' + (e.reason && e.reason.message || e.reason || '?')));
+function msg(t, c) { $('msg').textContent = t; $('msg').className = c || ''; }
+
+/* ---------- устойчиво хранилище (IndexedDB, с резерв в паметта) ---------- */
 const DB = {
-  _db: null,
-  open(){
-    return this._db ||= new Promise((res, rej) => {
-      const r = indexedDB.open('razpiski', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('q', { keyPath: 'id' });
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
+  db: null, ok: true,
+  open() {
+    if (this.db || !this.ok) return Promise.resolve(this.db);
+    return new Promise(res => {
+      try {
+        const r = indexedDB.open('io_razpiski', 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore('photos', { keyPath: 'id' }); r.result.createObjectStore('meta'); };
+        r.onsuccess = () => { this.db = r.result; res(this.db); };
+        r.onerror = r.onblocked = () => { this.ok = false; res(null); };
+      } catch (e) { this.ok = false; res(null); }
     });
   },
-  async tx(mode, fn){
-    const db = await this.open();
-    return new Promise((res, rej) => {
-      const t = db.transaction('q', mode); const out = fn(t.objectStore('q'));
-      t.oncomplete = () => res(out.result); t.onerror = () => rej(t.error);
+  async run(store, mode, fn) {
+    const db = await this.open(); if (!db) return null;
+    return new Promise(res => {
+      try {
+        const t = db.transaction(store, mode), out = fn(t.objectStore(store));
+        t.oncomplete = () => res(out && 'result' in out ? out.result : null);
+        t.onerror = t.onabort = () => res(null);
+      } catch (e) { res(null); }
     });
   },
-  put(item){ return this.tx('readwrite', s => s.put(item)); },
-  del(id){ return this.tx('readwrite', s => s.delete(id)); },
-  all(){ return this.tx('readonly', s => s.getAll()); }
+  putPhoto(p) { return this.run('photos', 'readwrite', s => s.put(p)); },
+  delPhoto(id) { return this.run('photos', 'readwrite', s => s.delete(id)); },
+  allPhotos() { return this.run('photos', 'readonly', s => s.getAll()); },
+  clearPhotos() { return this.run('photos', 'readwrite', s => s.clear()); },
+  setStamp(v) { return this.run('meta', 'readwrite', s => s.put(v, 'stamp')); },
+  getStamp() { return this.run('meta', 'readonly', s => s.get('stamp')); }
 };
 
-/* ---------- Google вход ---------- */
-let tokenClient = null, accessToken = null, tokenExp = 0;
-function getToken(interactive){
-  return new Promise((resolve, reject) => {
-    if (accessToken && Date.now() < tokenExp - 60000) return resolve(accessToken);
-    const cid = ls.get('clientId', '');
-    if (!cid) return reject(new Error('Липсва Client ID – отвори ⚙️ Настройки.'));
-    if (!window.google || !google.accounts) return reject(new Error('Google вход не е зареден (няма интернет?).'));
-    if (!tokenClient || tokenClient._cid !== cid){
-      tokenClient = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: SCOPE, callback: () => {} });
-      tokenClient._cid = cid;
-    }
-    tokenClient.callback = r => {
-      if (r.error) return reject(new Error('Входът е неуспешен: ' + r.error));
-      accessToken = r.access_token; tokenExp = Date.now() + (r.expires_in || 3600) * 1000;
-      ls.set('signedIn', true);
-      resolve(accessToken);
+/* ---------- снимки ---------- */
+function shrink(file) {
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, MAX_SIDE / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok(c.toDataURL('image/jpeg', 0.85));
     };
-    tokenClient.error_callback = e => reject(new Error('Входът е прекъснат (' + (e.type || 'грешка') + ').'));
-    tokenClient.requestAccessToken({ prompt: interactive ? (ls.get('signedIn', false) ? '' : 'consent') : '' });
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('Файлът не е снимка или не може да се отвори.')); };
+    img.src = url;
   });
 }
-
-/* ---------- Drive ---------- */
-async function drive(path, opts = {}, token){
-  const r = await fetch('https://www.googleapis.com' + path, { ...opts, headers: { Authorization: 'Bearer ' + token, ...(opts.headers || {}) } });
-  if (!r.ok){
-    if (r.status === 401) accessToken = null;
-    throw new Error('Drive ' + r.status + ': ' + (await r.text()).slice(0, 200));
+function draw() {
+  const box = $('th'); box.innerHTML = '';
+  PHOTOS.forEach((p, i) => {
+    const t = document.createElement('div'); t.className = 't' + (p.sent ? ' sent' : ''); t.style.backgroundImage = 'url(' + p.d + ')';
+    if (!p.sent) { t.innerHTML = '<b>×</b>'; t.querySelector('b').onclick = () => { if (BUSY) return; DB.delPhoto(p.id); PHOTOS.splice(i, 1); draw(); }; }
+    box.appendChild(t);
+  });
+  $('bLive').textContent = PHOTOS.length ? '📷 Снимай още една страница' : '📷 Снимай разписката';
+  $('bLive').classList.toggle('out', PHOTOS.length > 0);
+  $('camCnt').textContent = PHOTOS.length ? PHOTOS.length + ' стр.' : '';
+  $('bSave').style.display = PHOTOS.length ? 'block' : 'none';
+  $('bSave').textContent = '💾 Запиши (' + PHOTOS.length + ')';
+}
+async function addPhoto(d) {
+  const p = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), d: d, sent: false };
+  PHOTOS.push(p); await DB.putPhoto(p); draw();
+}
+async function addFiles(ev) {
+  const files = Array.from(ev.target.files || []);
+  ev.target.value = '';
+  if (!files.length) {
+    msg('Камерата не върна снимка. Опитайте пак или натиснете „От галерията“ (снимайте с камерата на телефона и изберете снимката).', 'err');
+    return;
   }
-  return r.json();
-}
-async function ensureFolder(name, parent, token){
-  const key = 'folder:' + (parent || 'root') + ':' + name;
-  const cached = ls.get(key, null);
-  if (cached){
-    try { const f = await drive('/drive/v3/files/' + cached + '?fields=id,trashed', {}, token); if (!f.trashed) return cached; } catch {}
+  for (const f of files) {
+    if (PHOTOS.length >= MAX_PAGES) { msg('Най-много ' + MAX_PAGES + ' снимки за една разписка.', 'err'); break; }
+    try { await addPhoto(await shrink(f)); msg(''); } catch (x) { msg(x.message, 'err'); }
   }
-  const q = `name='${name.replace(/'/g, "\\'")}' and mimeType='application/vnd.google-apps.folder' and trashed=false` + (parent ? ` and '${parent}' in parents` : " and 'root' in parents");
-  const found = await drive('/drive/v3/files?fields=files(id)&q=' + encodeURIComponent(q), {}, token);
-  let id = found.files && found.files[0] && found.files[0].id;
-  if (!id){
-    const meta = { name, mimeType: 'application/vnd.google-apps.folder', ...(parent ? { parents: [parent] } : {}) };
-    id = (await drive('/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(meta) }, token)).id;
-  }
-  ls.set(key, id);
-  return id;
+  draw();
 }
-async function uploadItem(item, token){
-  const root = await ensureFolder(ROOT_FOLDER, null, token);
-  const month = await ensureFolder(item.month, root, token);
-  const meta = { name: item.name, parents: [month], description: 'Стокова разписка, заснета ' + item.takenAt };
-  const form = new FormData();
-  form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
-  form.append('file', item.blob, item.name);
-  return drive('/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', { method: 'POST', body: form }, token);
-}
+$('inCam').addEventListener('change', addFiles);
+$('inGal').addEventListener('change', addFiles);
 
-/* ---------- Снимки ---------- */
-const pad = n => String(n).padStart(2, '0');
-function stamp(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`; }
-async function compress(file){
-  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
-  if (!bmp) return file;
-  const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return new Promise(res => c.toBlob(b => res(b || file), 'image/jpeg', JPEG_Q));
-}
-
-let pending = null; // { blob, url }
-function setStatus(t, cls){ const s = $('status'); s.textContent = t || ''; s.className = cls || ''; }
-function show(view){ for (const v of ['viewMain','viewPreview','viewSettings']) $(v).classList.toggle('hidden', v !== view); }
-
-$('btnShoot').onclick = () => $('file').click();
-$('file').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = '';
-  if (!f) return;
-  setStatus('Обработвам снимката…');
-  const blob = await compress(f);
-  if (pending) URL.revokeObjectURL(pending.url);
-  pending = { blob, url: URL.createObjectURL(blob) };
-  $('preview').src = pending.url; show('viewPreview'); setStatus('');
-};
-$('btnRetake').onclick = () => { if (pending) URL.revokeObjectURL(pending.url); pending = null; show('viewMain'); $('file').click(); };
-$('btnUpload').onclick = async () => {
-  if (!pending) return;
-  const d = new Date(), id = Date.now() + '-' + Math.random().toString(36).slice(2, 6);
-  const item = { id, name: stamp(d) + '.jpg', month: `${d.getFullYear()}-${pad(d.getMonth()+1)}`, takenAt: d.toISOString(), blob: pending.blob };
-  URL.revokeObjectURL(pending.url); pending = null;
-  await DB.put(item);
-  show('viewMain'); renderList(); flush(true);
-};
-
-/* ---------- Изпращане на опашката ---------- */
-let flushing = false;
-async function flush(interactive){
-  if (flushing) return; flushing = true;
+/* ---------- камера вътре в страницата (без превключване към друго приложение) ---------- */
+let STREAM = null, SHOOTING = false;
+const USE_IMAGECAPTURE = false;   // пълната резолюция товари паметта и на някои телефони рестартира страницата
+async function startCam() {
+  if (BUSY) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg('Този браузър не позволява камера в страницата. Използвайте „Системна камера“ или „От галерията“.', 'err'); return; }
   try {
-    const items = (await DB.all()).sort((a, b) => a.id.localeCompare(b.id));
-    if (!items.length) return;
-    if (!navigator.onLine){ setStatus('Няма интернет – снимките са запазени и ще се качат по-късно.', 's-wait'); return; }
-    let token;
-    try { token = await getToken(interactive); }
-    catch (e){ setStatus(e.message + (interactive ? '' : ' Натисни „Опитай пак“.'), 's-err'); return; }
-    let done = 0;
-    for (const it of items){
-      setStatus(`Качвам ${done + 1} от ${items.length}…`);
-      try {
-        const r = await uploadItem(it, token);
-        await DB.del(it.id); done++;
-        const log = ls.get('log', []); log.unshift({ name: it.name, month: it.month, link: r.webViewLink || '' }); ls.set('log', log.slice(0, 15));
-      } catch (e){ setStatus('Грешка при качване: ' + e.message, 's-err'); break; }
+    STREAM = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+  } catch (e) {
+    STREAM = null;
+    msg('Камерата в страницата не се отвори (' + (e && e.name || 'грешка') + '). Използвайте „Системна камера“ или „От галерията“.', 'err');
+    return;
+  }
+  step('камерата е отворена'); $('vid').srcObject = STREAM; $('cam').style.display = 'flex'; $('camCnt').textContent = PHOTOS.length ? PHOTOS.length + ' стр.' : '';
+  try { await $('vid').play(); } catch (e) {}
+}
+function stopCam() {
+  step('камерата е затворена (нормално)');
+  if (STREAM) STREAM.getTracks().forEach(t => t.stop());
+  STREAM = null; $('vid').srcObject = null; $('cam').style.display = 'none';
+}
+function blobToDataUrl(b) { return new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => bad(new Error('Снимката не се прочете.')); r.readAsDataURL(b); }); }
+async function shoot() {
+  if (SHOOTING || !STREAM) return;
+  if (PHOTOS.length >= MAX_PAGES) { $('camHint').textContent = 'Най-много ' + MAX_PAGES + ' страници – натиснете „Готово“.'; return; }
+  SHOOTING = true; step('снимане');
+  try {
+    let d = '';
+    const track = STREAM.getVideoTracks()[0];
+    if (USE_IMAGECAPTURE && window.ImageCapture && track) {              // пълна резолюция, където е поддържано
+      try { d = await shrink(await new ImageCapture(track).takePhoto()); } catch (e) { d = ''; }
     }
-    if (done === items.length) setStatus(`✓ Качени: ${done}`, 's-ok');
-  } finally { flushing = false; renderList(); }
+    if (!d) {                                          // резервно: кадър от видеото
+      const v = $('vid'); if (!v.videoWidth) throw new Error('Камерата още не е готова.');
+      const k = Math.min(1, MAX_SIDE / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+      c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); d = c.toDataURL('image/jpeg', 0.85);
+    }
+    step('снимката е взета'); await addPhoto(d); step('снимката е запазена в телефона'); $('camHint').textContent = '✓ Снимката е запазена. Следваща страница или „Готово“.';
+  } catch (e) { $('camHint').textContent = 'Грешка: ' + (e && e.message || e); }
+  finally { SHOOTING = false; }
 }
-$('btnRetry').onclick = () => flush(true);
-window.addEventListener('online', () => flush(false));
+$('bLive').onclick = startCam; $('shut').onclick = shoot; $('camDone').onclick = () => { stopCam(); draw(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && STREAM) { stopCam(); draw(); } });
 
-async function renderList(){
-  const ul = $('list'); ul.textContent = '';
-  const q = await DB.all().catch(() => []);
-  const add = (name, txt, cls, href) => {
-    const li = document.createElement('li');
-    const a = document.createElement(href ? 'a' : 'span'); a.textContent = name; if (href){ a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.style.color = 'var(--acc)'; }
-    const s = document.createElement('span'); s.textContent = txt; s.className = cls;
-    li.append(a, s); ul.append(li);
-  };
-  q.sort((a, b) => b.id.localeCompare(a.id)).forEach(i => add(i.name, 'чака', 's-wait'));
-  ls.get('log', []).forEach(i => add(i.name, '✓', 's-ok', i.link));
-  $('emptyList').classList.toggle('hidden', ul.children.length > 0);
-  $('btnRetry').classList.toggle('hidden', q.length === 0);
+/* ---------- изпращане: една по една, с таймаут; повторен опит е безопасен (сървърът не дублира) ---------- */
+async function api(payload) {
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), SEND_TIMEOUT_MS);
+  try {
+    const r = await fetch(urlGet(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: ctrl.signal, redirect: 'follow' });
+    let j; try { j = await r.json(); } catch (e) { throw new Error('Скриптът не отговори както трябва. Проверете адреса и дали достъпът е „Anyone“.'); }
+    if (!j.ok) throw new Error(j.error || 'Грешка в скрипта.');
+    return j;
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('Няма отговор (слаба връзка).');
+    if (e instanceof TypeError) throw new Error('Няма връзка със скрипта (интернет или грешен адрес).');
+    throw e;
+  } finally { clearTimeout(t); }
 }
+function callMPhoto(d, page) { return api({ action: 'photo', pin: PIN, data: d, stamp: STAMP, page: page }); }
+async function sendAll() {
+  if (BUSY || !PHOTOS.length) return;
+  BUSY = true; $('bSave').disabled = true; step('записване');
+  try {
+    for (let i = 0; i < PHOTOS.length; i++) {
+      const p = PHOTOS[i]; if (p.sent) continue;
+      msg('Записвам ' + (i + 1) + ' от ' + PHOTOS.length + '…');
+      const r = await callMPhoto(p.d, i + 1);
+      STAMP = r.stamp; await DB.setStamp(STAMP);
+      p.sent = true; await DB.delPhoto(p.id); draw();
+    }
+    const n = PHOTOS.length;
+    $('app').style.display = 'none'; $('done').style.display = 'block';
+    $('doneTxt').textContent = n === 1 ? '1 снимка' : n + ' снимки';
+    PHOTOS = []; STAMP = ''; await DB.clearPhotos(); await DB.setStamp(''); step('записано (нормално)');
+  } catch (e) {
+    const m = String(e && e.message || e);
+    if (/ГРЕШЕН_ПИН|НЯМА_ПИН|БЛОКИРАНО/.test(m)) { pinForget(); showPin(m); }
+    else msg('Не се записа: ' + m + ' Снимките са запазени в телефона – натиснете „Запиши“ пак.', 'err');
+  } finally { BUSY = false; $('bSave').disabled = false; }
+}
+$('bSave').onclick = sendAll;
+$('bNew').onclick = () => { msg(''); draw(); $('done').style.display = 'none'; $('app').style.display = 'block'; };
 
-/* ---------- Настройки ---------- */
-$('btnSettings').onclick = () => { $('clientId').value = ls.get('clientId', ''); show($('viewSettings').classList.contains('hidden') ? 'viewSettings' : 'viewMain'); };
-$('btnSaveSettings').onclick = () => { ls.set('clientId', $('clientId').value.trim()); ls.set('signedIn', false); accessToken = null; show('viewMain'); setStatus('Запазено.', 's-ok'); flush(false); };
-$('btnSignOut').onclick = () => {
-  if (accessToken && window.google) google.accounts.oauth2.revoke(accessToken, () => {});
-  accessToken = null; ls.set('signedIn', false); show('viewMain'); setStatus('Излязохте от Google.');
+/* ---------- ПИН ---------- */
+function pinGet() { try { return localStorage.getItem('ioptics_pin') || ''; } catch (e) { return ''; } }
+function pinSet(p) { try { localStorage.setItem('ioptics_pin', p); } catch (e) {} }
+function pinForget() { try { localStorage.removeItem('ioptics_pin'); } catch (e) {} }
+function pinDraw() { document.querySelectorAll('#pinDots i').forEach((d, i) => d.classList.toggle('f', i < pinBuf.length)); }
+function showPin(err) {
+  $('setup').style.display = 'none'; $('load').style.display = 'none'; $('app').style.display = 'none'; $('pin').style.display = 'block';
+  $('pinErr').textContent = !err ? '' : /ГРЕШЕН_ПИН/.test(err) ? 'Грешен ПИН' : /БЛОКИРАНО/.test(err) ? 'Твърде много грешни опити – изчакайте 15 минути.' : /НЯМА_ПИН/.test(err) ? 'ПИН още не е зададен.' : err;
+  pinBuf = ''; pinDraw();
+}
+async function enter(p) {
+  try { await api({ action: 'ping', pin: p }); }
+  catch (e) {
+    const m = String(e && e.message || e);
+    if (/ГРЕШЕН_ПИН|НЯМА_ПИН|БЛОКИРАНО/.test(m)) { pinForget(); showPin(m); return; }
+    $('pin').style.display = 'none'; $('app').style.display = 'none'; $('load').style.display = 'block'; $('load').textContent = 'Грешка: ' + m;
+    return;
+  }
+  PIN = p; pinSet(p);
+  $('load').style.display = 'none'; $('pin').style.display = 'none'; $('setup').style.display = 'none'; $('app').style.display = 'block';
+  // връщане на неизпратени снимки от телефона (напр. след презареждане)
+  const saved = (await DB.allPhotos()) || [];
+  if (saved.length && !PHOTOS.length) {
+    saved.sort((a, b) => a.id.localeCompare(b.id)); PHOTOS = saved.map(x => ({ id: x.id, d: x.d, sent: false }));
+    STAMP = (await DB.getStamp()) || '';
+    msg('Намерих ' + PHOTOS.length + ' незаписани снимки от преди – натиснете „Запиши“.', 'ok');
+  }
+  draw();
+  let prev = ''; try { prev = localStorage.getItem('io_step') || ''; } catch (e) {}
+  if (prev && !/нормално/.test(prev)) {
+    const n = document.createElement('div'); n.className = 'hint'; n.style.cssText = 'background:#FFF4CE;padding:8px;border-radius:6px;color:#5a4500';
+    n.textContent = 'Диагностика: приложението е прекъснало след „' + prev + '“. Ако се повтаря, снимайте този екран и го пратете.';
+    $('app').insertBefore(n, $('app').firstChild);
+  }
+  step('отворено (нормално)');
+}
+$('pinPad').addEventListener('click', e => {
+  const b = e.target.closest('b'); if (!b || !b.textContent.trim()) return;
+  if (b.dataset.del) pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 6) pinBuf += b.textContent.trim();
+  $('pinErr').textContent = ''; pinDraw();
+  if (pinBuf.length === 6) { const p = pinBuf; pinBuf = ''; pinDraw(); $('pinErr').textContent = 'Проверявам…'; enter(p); }
+});
+/* ---------- адрес на скрипта ---------- */
+function urlGet() { try { return localStorage.getItem('io_url') || ''; } catch (e) { return ''; } }
+function urlSet(u) { try { localStorage.setItem('io_url', u); } catch (e) {} }
+function showUrl(err) {
+  $('load').style.display = 'none'; $('pin').style.display = 'none'; $('app').style.display = 'none'; $('setup').style.display = 'block';
+  $('urlIn').value = urlGet(); $('urlErr').textContent = err || '';
+}
+$('urlSave').onclick = () => {
+  const u = $('urlIn').value.trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(u)) { $('urlErr').textContent = 'Адресът трябва да е от вида https://script.google.com/macros/s/…/exec'; return; }
+  urlSet(u); $('setup').style.display = 'none'; const s = pinGet(); if (s) enter(s); else showPin('');
 };
-
-/* ---------- Старт ---------- */
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-if (!ls.get('clientId', '')){ show('viewSettings'); setStatus('Първо въведи Google Client ID.'); }
-renderList();
-window.addEventListener('load', () => setTimeout(() => flush(false), 800));
+$('gear').onclick = () => { if (!BUSY && !STREAM) showUrl(''); };
+if (!urlGet()) showUrl('');
+else { const saved = pinGet(); if (saved) enter(saved); else showPin(''); }
 </script>
 </body>
 </html>
